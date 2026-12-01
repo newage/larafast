@@ -1,5 +1,6 @@
 @php
     $projects = [
+        ['projekt własny · muzyka', 'JustCitizen', 'Jednostronicowa wizytówka twórcy szybkiej muzyki elektronicznej — od hard techno i schranzu po frenchcore i speedcore. Odwiedzający przesłuchają wybrane utwory i albumy, a każdy link prowadzi prosto do profilu na Suno.', 'astro · sveltia cms', 'https://justcitizen.vadymleontiev.dev', 'justcitizen.vadymleontiev.dev', 'justcitizen.jpg'],
         ['w trakcie · sklep roślin', 'Nordleaf', 'Jednostronicowa witryna sklepu z roślinami i donicami. Klienci widzą ofertę roślin, donic i zestawów oraz wysyłają zapytanie ze zdjęciem. Właścicielka sama edytuje treści i zdjęcia w prostym panelu.', 'astro · typescript · decap cms', 'https://nordleaf.vadymleontiev.dev/', 'nordleaf.vadymleontiev.dev', 'nordleaf.jpg'],
         ['o mnie · asystent AI', 'vadymleontiev.dev', 'Moje doświadczenie, umiejętności i stos technologiczny. Działa tam ten sam asystent AI, z którym możesz porozmawiać niżej.', 'claude api · rag · node.js', 'https://vadymleontiev.dev', 'vadymleontiev.dev', 'vadymleontiev.dev.jpg'],
         ['13 lat · architekt backendu', 'Englishdom', 'Szkoła angielskiego online działająca od 2010 roku: lekcje 1:1, grupy, kluby konwersacyjne i aplikacje mobilne. Cały backend i architektura.', 'php · architektura · skala', 'https://www.englishdom.com/', 'englishdom.com', 'englishdom.jpg'],

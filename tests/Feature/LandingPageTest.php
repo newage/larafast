@@ -51,7 +51,7 @@ class LandingPageTest extends TestCase
         $content = $this->get('/')->assertOk()->getContent();
 
         $this->assertSame(6, substr_count($content, 'class="svc'));
-        $this->assertSame(4, substr_count($content, 'class="proj"'));
+        $this->assertSame(5, substr_count($content, 'class="proj"'));
         $this->assertSame(3, substr_count($content, 'class="rec"'));
         $this->assertSame(4, substr_count($content, 'class="rule"'));
     }
