@@ -1,5 +1,5 @@
 @php
-    $links = ['jak' => 'Jak pracuję', 'uslugi' => 'Usługi', 'realizacje' => 'Realizacje', 'rekomendacje' => 'Opinie', 'czat' => 'Czat AI'];
+    $links = ['demo' => 'Demo', 'uslugi' => 'Usługi', 'jak' => 'Jak pracuję', 'realizacje' => 'Realizacje', 'rekomendacje' => 'Opinie', 'czat' => 'Czat AI'];
 @endphp
 
 <header class="nav" id="top">
@@ -11,7 +11,7 @@
             @endforeach
         </ul>
     </nav>
-    <a class="btn btn-dark btn-sm" href="{{ config('site.calendar_url') }}" target="_blank" rel="noopener"><x-glyph name="calendar" width="16" height="16" />Umów 15 minut</a>
+    <a class="btn btn-dark btn-sm" href="#kontakt"><x-glyph name="send" width="16" height="16" />Wycena za 0 zł</a>
     <button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="panel"><span></span><span></span></button>
 </header>
 
@@ -19,5 +19,5 @@
     @foreach ($links as $id => $label)
         <a href="#{{ $id }}">{{ $label }}</a>
     @endforeach
-    <a class="btn btn-dark btn-lg" href="{{ config('site.calendar_url') }}" target="_blank" rel="noopener"><x-glyph name="calendar" />Umów 15 minut rozmowy</a>
+    <a class="btn btn-dark btn-lg" href="#kontakt"><x-glyph name="send" />Opisz problem, wycena za 0 zł</a>
 </div>

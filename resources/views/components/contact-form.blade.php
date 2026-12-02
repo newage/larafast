@@ -1,6 +1,14 @@
-<div class="shell form-shell">
+<div class="shell">
     <form class="shell-in lead-form" data-contact-form data-endpoint="{{ url('/contact') }}" novalidate>
         <div class="fields" data-contact-fields>
+            <div class="field full">
+                <span class="lab" id="need-l">Czego potrzebujesz?</span>
+                <div class="need" role="group" aria-labelledby="need-l">
+                    @foreach (\App\Http\Requests\ContactRequest::SERVICES as $value => $label)
+                        <button class="chip" type="button" aria-pressed="false" data-contact-service data-v="{{ $value }}">{{ $label }}</button>
+                    @endforeach
+                </div>
+            </div>
             <div class="field">
                 <label for="f-name">Imię i nazwisko</label>
                 <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Anna Kowalczyk" maxlength="120">
@@ -17,8 +25,8 @@
             </div>
             <input type="text" name="company_website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
             <div class="form-foot full">
+                <button class="btn btn-dark btn-lg" type="submit" data-contact-send><x-glyph name="send" />Wyślij i dostań wycenę</button>
                 <p class="consent">Wysyłając formularz, zgadzasz się na kontakt w sprawie zapytania. Szczegóły w <a href="/polityka-prywatnosci">polityce prywatności</a>.</p>
-                <button class="btn btn-dark btn-lg" type="submit" data-contact-send><x-glyph name="send" />Wyślij</button>
             </div>
             <p class="ferr full" data-contact-form-error role="alert" hidden></p>
         </div>

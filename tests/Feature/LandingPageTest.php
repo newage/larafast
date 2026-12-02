@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Requests\ContactRequest;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,14 +11,14 @@ class LandingPageTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const SECTIONS = ['jak', 'uslugi', 'realizacje', 'rekomendacje', 'czat', 'kontakt'];
+    private const SECTIONS = ['demo', 'uslugi', 'jak', 'realizacje', 'rekomendacje', 'czat', 'kontakt'];
 
     public function test_home_page_is_polish_and_public(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSee('<html lang="pl"', false)
-            ->assertSee('<title>Vadym Leontiev · Automatyzacje AI, chatboty i aplikacje dla firm</title>', false)
+            ->assertSee('<title>Vadym Leontiev · Chatboty i automatyzacje AI dla firm</title>', false)
             ->assertSee('<meta name="description"', false)
             ->assertSee('Chatboty i automatyzacje AI,')
             ->assertSee('które pracują za Twój zespół.');
@@ -27,17 +28,15 @@ class LandingPageTest extends TestCase
     {
         $response = $this->get('/')->assertOk();
 
-        foreach (self::SECTIONS as $id) {
-            $response->assertSee('id="'.$id.'"', false);
-        }
+        $response->assertSeeInOrder(array_map(fn (string $id): string => 'id="'.$id.'"', self::SECTIONS), false);
 
         $response->assertSeeInOrder([
             'Chatboty i automatyzacje AI,',
-            'Jak pracuję · dzień 1',
+            'Zobacz, co dzieje się, gdy klient napisze do Twojej firmy.',
+            'Wybierz, co chcesz odciążyć.',
+            'Od rozmowy do działającego systemu w 6 dni.',
+            'Płacisz za działające, nie za obietnice.',
             'Jedna osoba zamiast software house',
-            'Nie kolejna strona na WordPressie.',
-            'Powtarzalną robotę oddaj automatom',
-            'Proste zasady współpracy.',
             'Systemy, które zaprojektowałem i zbudowałem.',
             'Co mówią ludzie, z którymi pracowałem.',
             'Zamiast FAQ: zapytaj mojego asystenta AI.',
@@ -50,10 +49,21 @@ class LandingPageTest extends TestCase
     {
         $content = $this->get('/')->assertOk()->getContent();
 
-        $this->assertSame(6, substr_count($content, 'class="svc'));
+        $this->assertSame(6, substr_count($content, '<article class="svc'));
+        $this->assertSame(6, substr_count($content, 'data-need="'));
         $this->assertSame(5, substr_count($content, 'class="proj"'));
         $this->assertSame(3, substr_count($content, 'class="rec"'));
         $this->assertSame(4, substr_count($content, 'class="rule"'));
+    }
+
+    public function test_service_cards_point_to_known_contact_services(): void
+    {
+        $content = $this->get('/')->assertOk()->getContent();
+
+        preg_match_all('/data-need="([^"]+)"/', $content, $matches);
+
+        $this->assertNotEmpty($matches[1]);
+        $this->assertSame([], array_diff($matches[1], array_keys(ContactRequest::SERVICES)));
     }
 
     public function test_projects_carousel_lists_nordleaf_first_with_arrows(): void
@@ -72,18 +82,27 @@ class LandingPageTest extends TestCase
     {
         $response = $this->get('/')->assertOk();
 
-        foreach (['jak', 'uslugi', 'realizacje', 'rekomendacje', 'czat'] as $id) {
+        foreach (['demo', 'uslugi', 'jak', 'realizacje', 'rekomendacje', 'czat'] as $id) {
             $response->assertSee('href="#'.$id.'"', false);
         }
     }
 
-    public function test_call_buttons_open_the_calendar_in_a_new_tab_without_mailto(): void
+    public function test_main_calls_to_action_lead_to_the_contact_form(): void
+    {
+        $content = $this->get('/')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<a class="btn btn-dark btn-sm" href="#kontakt">.*?Wycena za 0 zł<\/a>/s', $content);
+        $this->assertMatchesRegularExpression('/<a class="btn btn-dark btn-lg fab" href="#kontakt"/', $content);
+        $this->assertSame(2, substr_count($content, 'Opisz problem, wycena za 0 zł'));
+    }
+
+    public function test_call_button_opens_the_calendar_in_a_new_tab_without_mailto(): void
     {
         $content = $this->get('/')->assertOk()->getContent();
         $calendar = config('site.calendar_url');
 
         preg_match_all('/<a\b[^>]*>\s*(?:<svg.*?<\/svg>)?\s*Umów 15 minut(?: rozmowy)?\s*<\/a>/su', $content, $buttons);
-        $this->assertCount(4, $buttons[0]);
+        $this->assertCount(1, $buttons[0]);
 
         foreach ($buttons[0] as $link) {
             $this->assertStringContainsString('href="'.$calendar.'"', $link);
@@ -106,8 +125,10 @@ class LandingPageTest extends TestCase
             ->assertSee('data-contact-form', false)
             ->assertSee('name="company_website"', false)
             ->assertSee('data-copy-email="hello@vadymleontiev.dev"', false)
-            ->assertSee('kliknij, aby skopiować')
-            ->assertSee('Wyślij');
+            ->assertSee('<small data-copy-state>kopiuj</small>', false)
+            ->assertSee('Wyślij i dostań wycenę')
+            ->assertSee('~/co-dalej')
+            ->assertSee('Czego potrzebujesz?');
     }
 
     public function test_page_links_to_privacy_policy_and_warns_about_ai(): void

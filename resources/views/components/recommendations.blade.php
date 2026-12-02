@@ -8,7 +8,7 @@
 
 <section class="block reveal" id="rekomendacje" aria-labelledby="rec-h" style="padding-top:0">
     <div class="wrap">
-        <p class="kicker">Rekomendacje</p>
+        <p class="kicker">~/rekomendacje</p>
         <h2 class="h2" id="rec-h">Co mówią ludzie, z którymi pracowałem.</h2>
         <div class="recs">
             @foreach ($recommendations as [$quote, $name, $role, $meta])

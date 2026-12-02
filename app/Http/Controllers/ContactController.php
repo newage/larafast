@@ -23,6 +23,7 @@ class ContactController extends Controller
                 $request->input('name'),
                 $request->input('email'),
                 $request->input('message'),
+                $request->input('services') ?? [],
             ));
         } catch (Throwable $e) {
             Log::error('contact mail failure: '.$e->getMessage(), ['exception' => $e]);

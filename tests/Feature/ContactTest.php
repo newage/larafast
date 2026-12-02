@@ -87,6 +87,61 @@ class ContactTest extends TestCase
         Mail::assertSent(ContactMessage::class);
     }
 
+    public function test_it_rejects_an_unknown_service(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/contact', $this->payload(['services' => ['hacking']]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('services.0');
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_it_rejects_a_repeated_service(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/contact', $this->payload(['services' => ['chatbot', 'chatbot']]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('services.1');
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_selected_services_are_listed_in_the_mail_by_their_labels(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/contact', $this->payload(['services' => ['tresci', 'audyt']]))->assertOk();
+
+        Mail::assertSent(ContactMessage::class, function (ContactMessage $mail): bool {
+            return str_contains($mail->render(), 'Usługi: Treści i publikacja, Nie wiem, zacznijmy od audytu');
+        });
+    }
+
+    public function test_the_mail_has_no_services_line_without_services(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/contact', $this->payload())->assertOk();
+
+        Mail::assertSent(ContactMessage::class, function (ContactMessage $mail): bool {
+            return ! str_contains($mail->render(), 'Usługi:');
+        });
+    }
+
+    public function test_the_mail_has_no_services_line_with_an_empty_services_list(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/contact', $this->payload(['services' => []]))->assertOk();
+
+        Mail::assertSent(ContactMessage::class, function (ContactMessage $mail): bool {
+            return ! str_contains($mail->render(), 'Usługi:');
+        });
+    }
+
     public function test_a_filled_honeypot_succeeds_without_sending(): void
     {
         Mail::fake();
